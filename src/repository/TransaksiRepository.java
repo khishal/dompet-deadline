@@ -11,6 +11,92 @@ import java.util.List;
 
 public class TransaksiRepository {
 
+    public static class RingkasanKeuangan {
+        private final long saldoBulanIni;
+        private final long totalPengeluaran;
+        private final long biayaTugasAktif;
+
+        public RingkasanKeuangan(
+            long saldoBulanIni,
+            long totalPengeluaran,
+            long biayaTugasAktif
+        ) {
+            this.saldoBulanIni = saldoBulanIni;
+            this.totalPengeluaran = totalPengeluaran;
+            this.biayaTugasAktif = biayaTugasAktif;
+        }
+
+        public long getSaldoBulanIni() {
+            return saldoBulanIni;
+        }
+
+        public long getTotalPengeluaran() {
+            return totalPengeluaran;
+        }
+
+        public long getBiayaTugasAktif() {
+            return biayaTugasAktif;
+        }
+    }
+
+    public RingkasanKeuangan ambilRingkasanKeuangan(
+        LocalDate tanggal
+    ) throws SQLException {
+        String sql = """
+            SELECT
+                COALESCE(SUM(
+                    CASE
+                        WHEN t.tanggal >= ? AND t.tanggal < ? THEN
+                            CASE
+                                WHEN k.jenis = 'PEMASUKAN' THEN t.jumlah
+                                WHEN k.jenis = 'PENGELUARAN' THEN -t.jumlah
+                                ELSE 0
+                            END
+                        ELSE 0
+                    END
+                ), 0) AS saldo_bulan_ini,
+                COALESCE(SUM(
+                    CASE
+                        WHEN k.jenis = 'PENGELUARAN' THEN t.jumlah
+                        ELSE 0
+                    END
+                ), 0) AS total_pengeluaran,
+                COALESCE(SUM(
+                    CASE
+                        WHEN k.jenis = 'PENGELUARAN'
+                            AND tg.id IS NOT NULL
+                            AND tg.selesai = 0
+                        THEN t.jumlah
+                        ELSE 0
+                    END
+                ), 0) AS biaya_tugas_aktif
+            FROM transaksi t
+            JOIN kategori k ON k.id = t.kategori_id
+            LEFT JOIN tugas tg ON tg.id = t.tugas_id
+            """;
+
+        LocalDate awalBulan = tanggal.withDayOfMonth(1);
+        LocalDate awalBulanBerikutnya = awalBulan.plusMonths(1);
+
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, awalBulan.toString());
+            pstmt.setString(2, awalBulanBerikutnya.toString());
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return new RingkasanKeuangan(
+                        rs.getLong("saldo_bulan_ini"),
+                        rs.getLong("total_pengeluaran"),
+                        rs.getLong("biaya_tugas_aktif")
+                    );
+                }
+            }
+        }
+
+        throw new SQLException("Ringkasan keuangan tidak dapat dibaca.");
+    }
+
     // CREATE: Menambahkan transaksi
     public void tambah(Transaksi transaksi) throws SQLException {
 

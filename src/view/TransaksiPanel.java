@@ -109,6 +109,10 @@ public class TransaksiPanel extends JPanel {
         }
     }
 
+    public void refresh() {
+        muatTransaksi();
+    }
+
     private void hapusTransaksi(JTable table) {
         int row = table.getSelectedRow();
 

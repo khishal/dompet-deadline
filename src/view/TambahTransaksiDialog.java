@@ -27,7 +27,15 @@ public class TambahTransaksiDialog extends JDialog {
     private boolean berhasil = false;
 
     public TambahTransaksiDialog(JFrame parent) {
-        super(parent, "Tambah Transaksi", true);
+        this(parent, false);
+    }
+
+    public TambahTransaksiDialog(JFrame parent, boolean pemasukanSaja) {
+        super(
+            parent,
+            pemasukanSaja ? "Tambah Saldo" : "Tambah Transaksi",
+            true
+        );
 
         setSize(400, 400);
         setLocationRelativeTo(parent);
@@ -39,6 +47,10 @@ public class TambahTransaksiDialog extends JDialog {
         jenisCombo = new JComboBox<>(
             new String[]{"PEMASUKAN", "PENGELUARAN"}
         );
+        if (pemasukanSaja) {
+            jenisCombo.setSelectedItem("PEMASUKAN");
+            jenisCombo.setEnabled(false);
+        }
 
         tanggalField = new JTextField(LocalDate.now().toString());
         jumlahField = new JTextField();
