@@ -37,6 +37,7 @@ public class Dashboard extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Dashboard", mainPanel);
         tabs.addTab("Transaksi", new TransaksiPanel());
+        tabs.addTab("Tugas", new TugasPanel());
 
         add(tabs);
     }
