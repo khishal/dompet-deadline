@@ -57,6 +57,63 @@ public class DatabaseInitializer {
             stmt.execute(tugas);
             stmt.execute(transaksi);
 
+            String kategoriDefault = """
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Gaji', 'PEMASUKAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Gaji' AND jenis = 'PEMASUKAN'
+                );
+
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Uang Saku', 'PEMASUKAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Uang Saku' AND jenis = 'PEMASUKAN'
+                );
+
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Beasiswa', 'PEMASUKAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Beasiswa' AND jenis = 'PEMASUKAN'
+                );
+
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Makanan', 'PENGELUARAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Makanan' AND jenis = 'PENGELUARAN'
+                );
+
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Transportasi', 'PENGELUARAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Transportasi' AND jenis = 'PENGELUARAN'
+                );
+
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Pendidikan', 'PENGELUARAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Pendidikan' AND jenis = 'PENGELUARAN'
+                );
+
+                INSERT INTO kategori (nama, jenis)
+                SELECT 'Hiburan', 'PENGELUARAN'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM kategori
+                    WHERE nama = 'Hiburan' AND jenis = 'PENGELUARAN'
+                );
+                """;
+
+            for (String sql : kategoriDefault.split(";")) {
+                if (!sql.trim().isEmpty()) {
+                    stmt.execute(sql);
+                }
+            }
+
             System.out.println("Semua tabel berhasil dibuat!");
 
         } catch (SQLException e) {

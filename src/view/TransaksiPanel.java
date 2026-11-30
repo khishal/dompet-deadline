@@ -7,6 +7,8 @@ import java.awt.*;
 import java.util.List;
 
 import model.Transaksi;
+import model.Kategori;
+import repository.KategoriRepository;
 import repository.TransaksiRepository;
 
 public class TransaksiPanel extends JPanel {
@@ -82,11 +84,16 @@ public class TransaksiPanel extends JPanel {
                 new TransaksiRepository().ambilSemuaDenganDetail();
 
             for (Transaksi transaksi : daftar) {
+                Kategori kategori =
+                    new KategoriRepository().ambilBerdasarkanId(
+                        transaksi.getKategoriId()
+                    );
+
                 tableModel.addRow(new Object[]{
                     transaksi.getId(),
                     transaksi.getTanggal(),
-                    transaksi.getKategoriId(),
-                    "-",
+                    kategori == null ? "-" : kategori.getNama(),
+                    kategori == null ? "-" : kategori.getJenis(),
                     transaksi.getJumlah(),
                     transaksi.getTugasId() == null
                         ? "-" : transaksi.getTugasId(),

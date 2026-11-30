@@ -1,16 +1,18 @@
 
 import database.Database;
-import model.Kategori;
+import repository.DatabaseInitializer;
 import repository.KategoriRepository;
+import model.Kategori;
 
 public class TestRepository {
     public static void main(String[] args) {
         Database.initialize();
+        DatabaseInitializer.initialize();
 
         KategoriRepository repo = new KategoriRepository();
 
         try {
-            repo.tambah(new Kategori("Makan", "PENGELUARAN"));
+            System.out.println("=== DATA KATEGORI ===");
 
             for (Kategori kategori : repo.ambilSemua()) {
                 System.out.println(
@@ -19,6 +21,9 @@ public class TestRepository {
                     kategori.getJenis()
                 );
             }
+
+            System.out.println("=== TOTAL KATEGORI ===");
+            System.out.println(repo.ambilSemua().size());
 
         } catch (Exception e) {
             e.printStackTrace();

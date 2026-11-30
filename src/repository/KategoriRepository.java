@@ -50,6 +50,28 @@ public class KategoriRepository {
         return daftar;
     }
 
+    public Kategori ambilBerdasarkanId(int id) throws SQLException {
+        String sql = "SELECT * FROM kategori WHERE id = ?";
+
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return new Kategori(
+                        rs.getInt("id"),
+                        rs.getString("nama"),
+                        rs.getString("jenis")
+                    );
+                }
+            }
+        }
+
+        return null;
+    }
+
     // UPDATE: Mengubah kategori
     public void ubah(Kategori kategori) throws SQLException {
 
