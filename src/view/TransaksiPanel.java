@@ -65,6 +65,7 @@ public class TransaksiPanel extends JPanel {
         JTable table = new JTable(tableModel);
         table.setRowHeight(28);
         table.setAutoCreateRowSorter(true);
+        hapusButton.addActionListener(e -> hapusTransaksi(table));
 
         add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -99,4 +100,36 @@ public class TransaksiPanel extends JPanel {
             );
         }
     }
+
+private void hapusTransaksi(JTable table) {
+    int row = table.getSelectedRow();
+
+    if (row == -1) {
+        JOptionPane.showMessageDialog(this, "Pilih transaksi dahulu.");
+        return;
+    }
+
+    int modelRow = table.convertRowIndexToModel(row);
+    int id = (int) tableModel.getValueAt(modelRow, 0);
+
+    int konfirmasi = JOptionPane.showConfirmDialog(
+        this,
+        "Yakin ingin menghapus transaksi ini?",
+        "Konfirmasi",
+        JOptionPane.YES_NO_OPTION
+    );
+
+    if (konfirmasi == JOptionPane.YES_OPTION) {
+        try {
+            new TransaksiRepository().hapus(id);
+            muatTransaksi();
+            JOptionPane.showMessageDialog(this, "Transaksi berhasil dihapus.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(
+                this, "Gagal menghapus: " + e.getMessage()
+            );
+        }
+    }
+}
+
 }

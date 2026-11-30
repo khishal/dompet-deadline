@@ -154,4 +154,34 @@ public class TransaksiRepository {
             pstmt.executeUpdate();
         }
     }
+
+public Transaksi ambilBerdasarkanId(int id) throws Exception {
+    String sql = "SELECT * FROM transaksi WHERE id = ?";
+
+    try (
+        Connection conn = Database.connect();
+        PreparedStatement stmt = conn.prepareStatement(sql)
+    ) {
+        stmt.setInt(1, id);
+
+        try (ResultSet rs = stmt.executeQuery()) {
+            if (rs.next()) {
+                Integer tugasId = rs.getObject("tugas_id") == null
+                    ? null : rs.getInt("tugas_id");
+
+                return new Transaksi(
+                    rs.getInt("id"),
+                    LocalDate.parse(rs.getString("tanggal")),
+                    rs.getLong("jumlah"),
+                    rs.getInt("kategori_id"),
+                    tugasId,
+                    rs.getString("catatan")
+                );
+            }
+        }
+    }
+
+    return null;
+}
+
 }
