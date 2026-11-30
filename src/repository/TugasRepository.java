@@ -116,4 +116,53 @@ public class TugasRepository {
             pstmt.executeUpdate();
         }
     }
+
+    public java.util.Map<Integer, Long> ambilTotalBiayaPerTugas()
+        throws SQLException {
+        java.util.Map<Integer, Long> hasil = new java.util.HashMap<>();
+        String sql = """
+            SELECT tugas_id, COALESCE(SUM(jumlah), 0) AS total
+            FROM transaksi
+            WHERE tugas_id IS NOT NULL
+            GROUP BY tugas_id
+            """;
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                hasil.put(rs.getInt("tugas_id"), rs.getLong("total"));
+            }
+        }
+        return hasil;
+    }
+
+    public List<Tugas> ambilTenggatTerdekat(int batas)
+        throws SQLException {
+        List<Tugas> daftar = new ArrayList<>();
+        String sql = """
+            SELECT * FROM tugas
+            WHERE selesai = 0
+              AND tenggat >= ?
+            ORDER BY tenggat ASC
+            LIMIT ?
+            """;
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, LocalDate.now().toString());
+            pstmt.setInt(2, batas);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    daftar.add(new Tugas(
+                        rs.getInt("id"),
+                        rs.getString("judul"),
+                        rs.getString("mata_kuliah"),
+                        LocalDate.parse(rs.getString("tenggat")),
+                        rs.getString("prioritas"),
+                        rs.getInt("selesai") == 1
+                    ));
+                }
+            }
+        }
+        return daftar;
+    }
 }

@@ -10,10 +10,17 @@ import model.Transaksi;
 import model.Kategori;
 import repository.KategoriRepository;
 import repository.TransaksiRepository;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 public class TransaksiPanel extends JPanel {
 
     private DefaultTableModel tableModel;
+    private JTable table;
 
     public TransaksiPanel() {
         setLayout(new BorderLayout(10, 10));
@@ -25,6 +32,7 @@ public class TransaksiPanel extends JPanel {
         JButton tambahButton = new JButton("Tambah Transaksi");
         JButton ubahButton = new JButton("Ubah");
         JButton hapusButton = new JButton("Hapus");
+        JButton exportButton = new JButton("Export CSV");
 
         tambahButton.addActionListener(e -> {
             JFrame parent =
@@ -49,6 +57,7 @@ public class TransaksiPanel extends JPanel {
         buttonPanel.add(tambahButton);
         buttonPanel.add(ubahButton);
         buttonPanel.add(hapusButton);
+        buttonPanel.add(exportButton);
 
         topPanel.add(buttonPanel, BorderLayout.EAST);
 
@@ -64,13 +73,25 @@ public class TransaksiPanel extends JPanel {
             }
         };
 
-        JTable table = new JTable(tableModel);
+        table = new JTable(tableModel);
         table.setRowHeight(28);
         table.setAutoCreateRowSorter(true);
         hapusButton.addActionListener(e -> hapusTransaksi(table));
         ubahButton.addActionListener(e -> ubahTransaksi(table));
+        exportButton.addActionListener(e -> exportCsv());
 
-        add(topPanel, BorderLayout.NORTH);
+        JTextField cariField = new JTextField(20);
+        JButton cariButton = new JButton("Cari");
+        JPanel filter = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filter.add(new JLabel("Cari transaksi"));
+        filter.add(cariField);
+        filter.add(cariButton);
+        cariButton.addActionListener(e -> filterTable(cariField.getText()));
+
+        JPanel north = new JPanel(new BorderLayout());
+        north.add(topPanel, BorderLayout.NORTH);
+        north.add(filter, BorderLayout.SOUTH);
+        add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         muatTransaksi();
@@ -111,6 +132,43 @@ public class TransaksiPanel extends JPanel {
 
     public void refresh() {
         muatTransaksi();
+    }
+
+    private void filterTable(String text) {
+        TableRowSorter<DefaultTableModel> sorter =
+            new TableRowSorter<>(tableModel);
+        table.setRowSorter(sorter);
+        sorter.setRowFilter(text.trim().isEmpty() ? null :
+            RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(text.trim())));
+    }
+
+    private void exportCsv() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setSelectedFile(new java.io.File("transaksi_dompet_deadline.csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        try (BufferedWriter writer = new BufferedWriter(
+            new FileWriter(chooser.getSelectedFile(), java.nio.charset.StandardCharsets.UTF_8)
+        )) {
+            writer.write("\uFEFF");
+            for (int c = 0; c < tableModel.getColumnCount(); c++) {
+                if (c > 0) writer.write(",");
+                writer.write("\"" + tableModel.getColumnName(c).replace("\"", "\"\"") + "\"");
+            }
+            writer.newLine();
+            for (int r = 0; r < tableModel.getRowCount(); r++) {
+                for (int c = 0; c < tableModel.getColumnCount(); c++) {
+                    if (c > 0) writer.write(",");
+                    String value = tableModel.getValueAt(r, c) == null
+                        ? "" : tableModel.getValueAt(r, c).toString();
+                    writer.write("\"" + value.replace("\"", "\"\"") + "\"");
+                }
+                writer.newLine();
+            }
+            JOptionPane.showMessageDialog(this, "Data berhasil diekspor ke CSV.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal ekspor CSV: " + e.getMessage());
+        }
     }
 
     private void hapusTransaksi(JTable table) {

@@ -268,6 +268,34 @@ public class TransaksiRepository {
 
         return null;
     }
+
+    public java.util.Map<String, Long> ambilPengeluaranPerKategori(
+        LocalDate tanggal
+    ) throws SQLException {
+        java.util.Map<String, Long> hasil = new java.util.LinkedHashMap<>();
+        String sql = """
+            SELECT k.nama, COALESCE(SUM(t.jumlah), 0) AS total
+            FROM transaksi t
+            JOIN kategori k ON k.id = t.kategori_id
+            WHERE k.jenis = 'PENGELUARAN'
+              AND t.tanggal >= ? AND t.tanggal < ?
+            GROUP BY k.nama
+            ORDER BY total DESC
+            """;
+        LocalDate awal = tanggal.withDayOfMonth(1);
+        LocalDate akhir = awal.plusMonths(1);
+        try (Connection conn = Database.connect();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, awal.toString());
+            stmt.setString(2, akhir.toString());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    hasil.put(rs.getString("nama"), rs.getLong("total"));
+                }
+            }
+        }
+        return hasil;
+    }
     
 
 }

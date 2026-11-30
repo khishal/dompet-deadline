@@ -25,17 +25,15 @@ misalnya biaya cetak laporan atau pembelian bahan tugas.
   pengeluaran yang terkait dengan tugas aktif.
 - Menyimpan data secara permanen di SQLite pada folder pengguna.
 - Menyediakan kategori awal pemasukan dan pengeluaran secara otomatis.
-
-### Fitur yang belum tersedia
-
-Beberapa fitur yang tercantum di panduan tugas masih perlu dikembangkan:
-
-- Menambah, mengubah, dan menghapus kategori dari aplikasi.
-- Menampilkan tiga tenggat terdekat pada dashboard.
-- Menampilkan grafik pengeluaran per kategori.
-- Memberikan pengingat tenggat melalui System Tray atau dialog.
-- Mengekspor transaksi ke CSV.
-- Menghitung total biaya pada setiap baris tugas.
+- Menyaring transaksi dan tugas dengan pencarian teks.
+- Mengekspor seluruh data transaksi ke berkas CSV.
+- Menambah, mengubah, dan menghapus kategori langsung dari aplikasi.
+- Memilih periode ringkasan keuangan bulanan.
+- Menampilkan grafik pengeluaran per kategori pada bulan dipilih.
+- Menampilkan tiga tenggat terdekat pada dashboard beserta pengingat saat aplikasi dibuka.
+- Menampilkan total biaya transaksi pada setiap baris tugas.
+- Membuat backup dan restore database SQLite.
+- Menyediakan tema terang dan gelap.
 
 ## Teknologi
 

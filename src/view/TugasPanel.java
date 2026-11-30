@@ -7,6 +7,9 @@ import java.util.List;
 
 import model.Tugas;
 import repository.TugasRepository;
+import java.util.Map;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
 
 public class TugasPanel extends JPanel {
 
@@ -178,7 +181,25 @@ public class TugasPanel extends JPanel {
         table.setRowHeight(28);
         table.setAutoCreateRowSorter(true);
 
-        add(topPanel, BorderLayout.NORTH);
+        JTextField cariField = new JTextField(20);
+        JButton cariButton = new JButton("Cari");
+        JPanel filter = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        filter.add(new JLabel("Cari tugas"));
+        filter.add(cariField);
+        filter.add(cariButton);
+        cariButton.addActionListener(e -> {
+            TableRowSorter<DefaultTableModel> sorter =
+                new TableRowSorter<>(tableModel);
+            table.setRowSorter(sorter);
+            String text = cariField.getText().trim();
+            sorter.setRowFilter(text.isEmpty() ? null :
+                RowFilter.regexFilter("(?i)" + text));
+        });
+        JPanel north = new JPanel(new BorderLayout());
+        north.add(topPanel, BorderLayout.NORTH);
+        north.add(filter, BorderLayout.SOUTH);
+
+        add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         muatTugas();
@@ -190,6 +211,8 @@ public class TugasPanel extends JPanel {
         try {
             List<Tugas> daftar =
                 new TugasRepository().ambilSemua();
+            Map<Integer, Long> biaya =
+                new TugasRepository().ambilTotalBiayaPerTugas();
 
             for (Tugas tugas : daftar) {
                 tableModel.addRow(new Object[]{
@@ -199,7 +222,7 @@ public class TugasPanel extends JPanel {
                     tugas.getTenggat(),
                     tugas.getPrioritas(),
                     tugas.isSelesai() ? "Selesai" : "Belum Selesai",
-                    0
+                    biaya.getOrDefault(tugas.getId(), 0L)
                 });
             }
 

@@ -15,6 +15,10 @@ public class Database {
     private static final String DB_URL =
             "jdbc:sqlite:" + DB_DIR + "/dompet_deadline.db";
 
+    public static Path getDatabasePath() {
+        return Path.of(DB_DIR, "dompet_deadline.db");
+    }
+
     public static Connection connect() throws SQLException {
         Connection conn = DriverManager.getConnection(DB_URL);
 
