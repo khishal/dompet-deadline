@@ -34,7 +34,11 @@ public class Dashboard extends JFrame {
 
         mainPanel.add(content, BorderLayout.CENTER);
 
-        add(mainPanel);
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.addTab("Dashboard", mainPanel);
+        tabs.addTab("Transaksi", new TransaksiPanel());
+
+        add(tabs);
     }
 
     private JPanel createCard(String title, String value) {
