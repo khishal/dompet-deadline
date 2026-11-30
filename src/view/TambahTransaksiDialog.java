@@ -19,6 +19,7 @@ public class TambahTransaksiDialog extends JDialog {
     private JTextField catatanField;
     private JComboBox<Kategori> kategoriCombo;
     private JComboBox<String> jenisCombo;
+    private Transaksi transaksiLama;
 
     private boolean berhasil = false;
 
@@ -127,16 +128,27 @@ public class TambahTransaksiDialog extends JDialog {
                 return;
             }
 
-            Transaksi transaksi = new Transaksi(
-                0,
-                tanggal,
-                jumlah,
-                kategori.getId(),
-                null,
-                catatanField.getText()
-            );
+            Transaksi transaksi;
 
-            new TransaksiRepository().tambah(transaksi);
+            if (transaksiLama == null) {
+                transaksi = new Transaksi(
+                    0, tanggal, jumlah, kategori.getId(),
+                    null, catatanField.getText()
+                );
+
+                new TransaksiRepository().tambah(transaksi);
+            } else {
+                transaksi = new Transaksi(
+                    transaksiLama.getId(),
+                    tanggal,
+                    jumlah,
+                    kategori.getId(),
+                    transaksiLama.getTugasId(),
+                    catatanField.getText()
+                );
+
+                new TransaksiRepository().ubah(transaksi);
+            }
 
             berhasil = true;
 
@@ -164,4 +176,26 @@ public class TambahTransaksiDialog extends JDialog {
     public boolean isBerhasil() {
         return berhasil;
     }
+
+
+    public TambahTransaksiDialog(JFrame parent, Transaksi transaksiLama) {
+        this(parent);
+        this.transaksiLama = transaksiLama;
+
+        if (transaksiLama != null) {
+            tanggalField.setText(transaksiLama.getTanggal().toString());
+            jumlahField.setText(String.valueOf(transaksiLama.getJumlah()));
+            catatanField.setText(transaksiLama.getCatatan());
+
+            for (int i = 0; i < kategoriCombo.getItemCount(); i++) {
+                Kategori kategori = kategoriCombo.getItemAt(i);
+
+                if (kategori.getId() == transaksiLama.getKategoriId()) {
+                    kategoriCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+    }
+
 }

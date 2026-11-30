@@ -110,37 +110,36 @@ public class TransaksiRepository {
 
 
     // UPDATE: Mengubah transaksi
-    public void ubah(Transaksi transaksi) throws SQLException {
 
+    public void ubah(Transaksi transaksi) throws Exception {
         String sql = """
             UPDATE transaksi
-            SET tanggal = ?,
-                jumlah = ?,
-                kategori_id = ?,
-                tugas_id = ?,
-                catatan = ?
+            SET tanggal = ?, jumlah = ?, kategori_id = ?,
+                tugas_id = ?, catatan = ?
             WHERE id = ?
-            """;
+        """;
 
-        try (Connection conn = Database.connect();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, transaksi.getTanggal().toString());
-            pstmt.setLong(2, transaksi.getJumlah());
-            pstmt.setInt(3, transaksi.getKategoriId());
+        try (
+            Connection conn = Database.connect();
+            PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setString(1, transaksi.getTanggal().toString());
+            stmt.setLong(2, transaksi.getJumlah());
+            stmt.setInt(3, transaksi.getKategoriId());
 
             if (transaksi.getTugasId() == null) {
-                pstmt.setNull(4, Types.INTEGER);
+                stmt.setNull(4, java.sql.Types.INTEGER);
             } else {
-                pstmt.setInt(4, transaksi.getTugasId());
+                stmt.setInt(4, transaksi.getTugasId());
             }
 
-            pstmt.setString(5, transaksi.getCatatan());
-            pstmt.setInt(6, transaksi.getId());
+            stmt.setString(5, transaksi.getCatatan());
+            stmt.setInt(6, transaksi.getId());
 
-            pstmt.executeUpdate();
+            stmt.executeUpdate();
         }
     }
+
 
     // DELETE: Menghapus transaksi
     public void hapus(int id) throws SQLException {
@@ -155,33 +154,34 @@ public class TransaksiRepository {
         }
     }
 
-public Transaksi ambilBerdasarkanId(int id) throws Exception {
-    String sql = "SELECT * FROM transaksi WHERE id = ?";
+    public Transaksi ambilBerdasarkanId(int id) throws Exception {
+        String sql = "SELECT * FROM transaksi WHERE id = ?";
 
-    try (
-        Connection conn = Database.connect();
-        PreparedStatement stmt = conn.prepareStatement(sql)
-    ) {
-        stmt.setInt(1, id);
+        try (
+            Connection conn = Database.connect();
+            PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setInt(1, id);
 
-        try (ResultSet rs = stmt.executeQuery()) {
-            if (rs.next()) {
-                Integer tugasId = rs.getObject("tugas_id") == null
-                    ? null : rs.getInt("tugas_id");
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    Integer tugasId = rs.getObject("tugas_id") == null
+                        ? null : rs.getInt("tugas_id");
 
-                return new Transaksi(
-                    rs.getInt("id"),
-                    LocalDate.parse(rs.getString("tanggal")),
-                    rs.getLong("jumlah"),
-                    rs.getInt("kategori_id"),
-                    tugasId,
-                    rs.getString("catatan")
-                );
+                    return new Transaksi(
+                        rs.getInt("id"),
+                        LocalDate.parse(rs.getString("tanggal")),
+                        rs.getLong("jumlah"),
+                        rs.getInt("kategori_id"),
+                        tugasId,
+                        rs.getString("catatan")
+                    );
+                }
             }
         }
-    }
 
-    return null;
-}
+        return null;
+    }
+    
 
 }

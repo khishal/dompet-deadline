@@ -66,6 +66,7 @@ public class TransaksiPanel extends JPanel {
         table.setRowHeight(28);
         table.setAutoCreateRowSorter(true);
         hapusButton.addActionListener(e -> hapusTransaksi(table));
+        ubahButton.addActionListener(e -> ubahTransaksi(table));
 
         add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -101,35 +102,70 @@ public class TransaksiPanel extends JPanel {
         }
     }
 
-private void hapusTransaksi(JTable table) {
-    int row = table.getSelectedRow();
+    private void hapusTransaksi(JTable table) {
+        int row = table.getSelectedRow();
 
-    if (row == -1) {
-        JOptionPane.showMessageDialog(this, "Pilih transaksi dahulu.");
-        return;
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih transaksi dahulu.");
+            return;
+        }
+
+        int modelRow = table.convertRowIndexToModel(row);
+        int id = (int) tableModel.getValueAt(modelRow, 0);
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Yakin ingin menghapus transaksi ini?",
+            "Konfirmasi",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            try {
+                new TransaksiRepository().hapus(id);
+                muatTransaksi();
+                JOptionPane.showMessageDialog(this, "Transaksi berhasil dihapus.");
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(
+                    this, "Gagal menghapus: " + e.getMessage()
+                );
+            }
+        }
     }
 
-    int modelRow = table.convertRowIndexToModel(row);
-    int id = (int) tableModel.getValueAt(modelRow, 0);
+    private void ubahTransaksi(JTable table) {
+        int row = table.getSelectedRow();
 
-    int konfirmasi = JOptionPane.showConfirmDialog(
-        this,
-        "Yakin ingin menghapus transaksi ini?",
-        "Konfirmasi",
-        JOptionPane.YES_NO_OPTION
-    );
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih transaksi dahulu.");
+            return;
+        }
 
-    if (konfirmasi == JOptionPane.YES_OPTION) {
+        int modelRow = table.convertRowIndexToModel(row);
+        int id = (int) tableModel.getValueAt(modelRow, 0);
+
         try {
-            new TransaksiRepository().hapus(id);
-            muatTransaksi();
-            JOptionPane.showMessageDialog(this, "Transaksi berhasil dihapus.");
+            Transaksi transaksi =
+                new TransaksiRepository().ambilBerdasarkanId(id);
+
+            JFrame parent =
+                (JFrame) SwingUtilities.getWindowAncestor(this);
+
+            TambahTransaksiDialog dialog =
+                new TambahTransaksiDialog(parent, transaksi);
+
+            dialog.setVisible(true);
+
+            if (dialog.isBerhasil()) {
+                muatTransaksi();
+            }
+
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
-                this, "Gagal menghapus: " + e.getMessage()
+                this, "Gagal mengubah transaksi: " + e.getMessage()
             );
         }
     }
-}
+
 
 }
