@@ -4,6 +4,10 @@ package view;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.List;
+
+import model.Transaksi;
+import repository.TransaksiRepository;
 
 public class TransaksiPanel extends JPanel {
 
@@ -20,10 +24,26 @@ public class TransaksiPanel extends JPanel {
         JButton ubahButton = new JButton("Ubah");
         JButton hapusButton = new JButton("Hapus");
 
+        tambahButton.addActionListener(e -> {
+            JFrame parent =
+                (JFrame) SwingUtilities.getWindowAncestor(this);
+
+            TambahTransaksiDialog dialog =
+                new TambahTransaksiDialog(parent);
+
+            dialog.setVisible(true);
+
+            if (dialog.isBerhasil()) {
+                muatTransaksi();
+            }
+        });
+
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.add(title, BorderLayout.WEST);
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel buttonPanel =
+            new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
         buttonPanel.add(tambahButton);
         buttonPanel.add(ubahButton);
         buttonPanel.add(hapusButton);
@@ -48,5 +68,35 @@ public class TransaksiPanel extends JPanel {
 
         add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
+
+        muatTransaksi();
+    }
+
+    private void muatTransaksi() {
+        tableModel.setRowCount(0);
+
+        try {
+            List<Transaksi> daftar =
+                new TransaksiRepository().ambilSemuaDenganDetail();
+
+            for (Transaksi transaksi : daftar) {
+                tableModel.addRow(new Object[]{
+                    transaksi.getId(),
+                    transaksi.getTanggal(),
+                    transaksi.getKategoriId(),
+                    "-",
+                    transaksi.getJumlah(),
+                    transaksi.getTugasId() == null
+                        ? "-" : transaksi.getTugasId(),
+                    transaksi.getCatatan()
+                });
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Gagal memuat transaksi: " + e.getMessage()
+            );
+        }
     }
 }

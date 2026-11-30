@@ -75,6 +75,40 @@ public class TransaksiRepository {
         return daftar;
     }
 
+    public java.util.List<Transaksi> ambilSemuaDenganDetail() throws Exception {
+        java.util.List<Transaksi> daftar = new java.util.ArrayList<>();
+
+        String sql = """
+            SELECT t.id, t.tanggal, t.jumlah, t.kategori_id,
+                t.tugas_id, t.catatan
+            FROM transaksi t
+            ORDER BY t.tanggal DESC
+        """;
+
+        try (
+            java.sql.Connection conn = database.Database.connect();
+            java.sql.PreparedStatement stmt = conn.prepareStatement(sql);
+            java.sql.ResultSet rs = stmt.executeQuery()
+        ) {
+            while (rs.next()) {
+                Integer tugasId = rs.getObject("tugas_id") == null
+                    ? null : rs.getInt("tugas_id");
+
+                daftar.add(new Transaksi(
+                    rs.getInt("id"),
+                    java.time.LocalDate.parse(rs.getString("tanggal")),
+                    rs.getLong("jumlah"),
+                    rs.getInt("kategori_id"),
+                    tugasId,
+                    rs.getString("catatan")
+                ));
+            }
+        }
+
+        return daftar;
+    }
+
+
     // UPDATE: Mengubah transaksi
     public void ubah(Transaksi transaksi) throws SQLException {
 
