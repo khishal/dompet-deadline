@@ -1,0 +1,123 @@
+
+package repository;
+
+import database.Database;
+import model.Transaksi;
+
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TransaksiRepository {
+
+    // CREATE: Menambahkan transaksi
+    public void tambah(Transaksi transaksi) throws SQLException {
+
+        String sql = """
+            INSERT INTO transaksi
+            (tanggal, jumlah, kategori_id, tugas_id, catatan)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, transaksi.getTanggal().toString());
+            pstmt.setLong(2, transaksi.getJumlah());
+            pstmt.setInt(3, transaksi.getKategoriId());
+
+            if (transaksi.getTugasId() == null) {
+                pstmt.setNull(4, Types.INTEGER);
+            } else {
+                pstmt.setInt(4, transaksi.getTugasId());
+            }
+
+            pstmt.setString(5, transaksi.getCatatan());
+
+            pstmt.executeUpdate();
+        }
+    }
+
+    // READ: Mengambil seluruh transaksi
+    public List<Transaksi> ambilSemua() throws SQLException {
+
+        List<Transaksi> daftar = new ArrayList<>();
+
+        String sql = """
+            SELECT * FROM transaksi
+            ORDER BY tanggal DESC, id DESC
+            """;
+
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+
+                int tugasId = rs.getInt("tugas_id");
+
+                Integer idTugas = rs.wasNull() ? null : tugasId;
+
+                Transaksi transaksi = new Transaksi(
+                    rs.getInt("id"),
+                    LocalDate.parse(rs.getString("tanggal")),
+                    rs.getLong("jumlah"),
+                    rs.getInt("kategori_id"),
+                    idTugas,
+                    rs.getString("catatan")
+                );
+
+                daftar.add(transaksi);
+            }
+        }
+
+        return daftar;
+    }
+
+    // UPDATE: Mengubah transaksi
+    public void ubah(Transaksi transaksi) throws SQLException {
+
+        String sql = """
+            UPDATE transaksi
+            SET tanggal = ?,
+                jumlah = ?,
+                kategori_id = ?,
+                tugas_id = ?,
+                catatan = ?
+            WHERE id = ?
+            """;
+
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, transaksi.getTanggal().toString());
+            pstmt.setLong(2, transaksi.getJumlah());
+            pstmt.setInt(3, transaksi.getKategoriId());
+
+            if (transaksi.getTugasId() == null) {
+                pstmt.setNull(4, Types.INTEGER);
+            } else {
+                pstmt.setInt(4, transaksi.getTugasId());
+            }
+
+            pstmt.setString(5, transaksi.getCatatan());
+            pstmt.setInt(6, transaksi.getId());
+
+            pstmt.executeUpdate();
+        }
+    }
+
+    // DELETE: Menghapus transaksi
+    public void hapus(int id) throws SQLException {
+
+        String sql = "DELETE FROM transaksi WHERE id = ?";
+
+        try (Connection conn = Database.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+            pstmt.executeUpdate();
+        }
+    }
+}
